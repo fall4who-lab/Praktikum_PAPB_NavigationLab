@@ -23,6 +23,7 @@ import com.example.navigationlab.ui.detail.DetailUiState
 @Composable
 fun DetailScreen(
     uiState: DetailUiState,
+    onToggleFavorite: () -> Unit,
     onBack: () -> Unit
 ) {
     ScreenScaffold(title = "Detail Student") { padding ->
@@ -77,6 +78,9 @@ fun DetailScreen(
                             InfoRow("Email", student.email)
                             InfoRow("University", student.university)
                         }
+                    }
+                    Button(onClick = onToggleFavorite, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (uiState.isFavorite) "Hapus dari Favorit" else "Simpan ke Favorit")
                     }
                 }
             }

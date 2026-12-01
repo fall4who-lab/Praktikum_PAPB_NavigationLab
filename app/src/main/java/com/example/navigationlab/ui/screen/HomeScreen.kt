@@ -36,6 +36,7 @@ fun HomeScreen(
     onStudentClick: (Int) -> Unit,
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
+    onOpenFavorites: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
@@ -122,6 +123,10 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                OutlinedButton(
+                    onClick = onOpenFavorites,
+                    modifier = Modifier.weight(1f)
+                ) { Text("Favorit") }
                 OutlinedButton(
                     onClick = onOpenProfile,
                     modifier = Modifier.weight(1f)

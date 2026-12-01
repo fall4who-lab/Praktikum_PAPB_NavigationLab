@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.navigationlab.data.model.Student
+import com.example.navigationlab.data.preferences.UserPreferencesRepository
 import com.example.navigationlab.data.repository.StudentRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -16,7 +18,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
-    private val repository: StudentRepository
+    private val repository: StudentRepository,
+    private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -26,7 +29,11 @@ class HomeViewModel(
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
     init {
-        observeSearch()
+        viewModelScope.launch {
+            _searchQuery.value = preferencesRepository.lastSearchQuery.first()
+            observeSearch()
+            saveSearchQuery()
+        }
     }
 
     fun onSearchQueryChange(query: String) {
@@ -65,6 +72,16 @@ class HomeViewModel(
         }
     }
 
+    @OptIn(FlowPreview::class)
+    private suspend fun saveSearchQuery() {
+        searchQuery
+            .debounce(500)
+            .distinctUntilChanged()
+            .collectLatest { query ->
+                preferencesRepository.saveLastSearchQuery(query)
+            }
+    }
+
     // Tugas
     fun refresh() {
         val query = searchQuery.value
@@ -89,11 +106,14 @@ class HomeViewModel(
     fun retry() = refresh()
 
     companion object {
-        fun factory(repository: StudentRepository): ViewModelProvider.Factory =
+        fun factory(
+            repository: StudentRepository,
+            preferencesRepository: UserPreferencesRepository
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return HomeViewModel(repository) as T
+                    return HomeViewModel(repository, preferencesRepository) as T
                 }
             }
     }
