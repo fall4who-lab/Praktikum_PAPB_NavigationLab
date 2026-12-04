@@ -37,6 +37,7 @@ fun HomeScreen(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onOpenFavorites: () -> Unit,
+    onOpenLocation: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenAbout: () -> Unit
 ) {
@@ -119,22 +120,33 @@ fun HomeScreen(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onOpenFavorites,
-                    modifier = Modifier.weight(1f)
-                ) { Text("Favorit") }
-                OutlinedButton(
-                    onClick = onOpenProfile,
-                    modifier = Modifier.weight(1f)
-                ) { Text("Profile") }
-                OutlinedButton(
-                    onClick = onOpenAbout,
-                    modifier = Modifier.weight(1f)
-                ) { Text("About") }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onOpenFavorites,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Favorit") }
+                    OutlinedButton(
+                        onClick = onOpenLocation,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Buka Lokasi") }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onOpenProfile,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Profile") }
+                    OutlinedButton(
+                        onClick = onOpenAbout,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("About") }
+                }
             }
         }
     }
